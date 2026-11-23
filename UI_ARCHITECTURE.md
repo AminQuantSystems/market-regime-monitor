@@ -1,12 +1,12 @@
 # UI architecture
 
 **Status:** implemented. The React, TypeScript, and Vite application and the FastAPI adapter follow this architecture.
-**Phase:** 2B design. The application was built in later phases and hardened for the V1 release candidate.
+**Origin:** Phase 2B design, subsequently implemented and published. Current state and commit-specific verification are recorded in `PROJECT_STATE.md`.
 **Finance core:** `src/market_state/` remains the authority. Formulas stay frozen.
 **Visual system:** `MEEM_DESIGN_SYSTEM.md` and `MEEM_DESIGN_TOKENS.json`.
 **Screen specification:** `UI_CONCEPT.md`.
 
-This document records the V1 application shape. Sentences below that describe a repository with no frontend are the Phase 2B starting point and are kept as the design record.
+This document records the implemented V1 application shape. Historical Phase 2B boundaries are labelled explicitly; unimplemented extensions remain deferred.
 
 ## Technology
 
@@ -35,13 +35,13 @@ FastAPI is a thin adapter. It parses the HTTP request, checks the file and reque
 
 ## Repository shape
 
-The repository today is a `src` layout: `src/market_state/` is the importable finance package, `tests/` holds the finance tests, and `pyproject.toml` discovers packages only under `src`. There is no application package and no frontend.
+The repository uses a `src` layout: `src/market_state/` is the importable finance package, `tests/` holds finance, API and access tests, and `pyproject.toml` discovers packages only under `src`. The application adapter lives in `app/` and the frontend in `frontend/`.
 
-The smallest addition that respects that layout:
+The implemented layout is:
 
 ```text
 src/market_state/          finance core, unchanged
-tests/                     existing finance tests
+tests/                     finance, API and access tests
 app/api/                   FastAPI adapter
     main.py
     routes/
@@ -51,7 +51,6 @@ app/api/                   FastAPI adapter
 frontend/                  React application
     src/app/
     src/components/
-    src/features/
     src/design-system/
     src/api/
     src/types/
@@ -79,11 +78,11 @@ These two dates stay separate because the finance core already treats them as di
 
 The approved V1 configuration is supplied by the adapter and passed through `validate_configuration`. It is the existing contract: `market_id`, `display_name`, `benchmark_id`, `enabled`, with SPY, QQQ, IWM, EWU, EWG, EWJ, and EEM enabled, and ACWI present, disabled, and named as `benchmark_id`. The price file does not define the universe. The adapter does not invent a path that skips configuration validation.
 
-There is no live feed, no database, and no authentication on this route.
+There is no live feed or financial database on this route. When demo access is enabled, middleware requires a valid demonstration session and the route enforces the analysis rate limit. Local development leaves the gate off by default.
 
 ## Request flow
 
-1. Reject a missing file, an oversized body, or an unsupported media type before any finance call.
+1. Apply enabled demo access and rate-limit checks. For uploads, reject a missing file, oversized content or an unsupported media type before any finance call.
 2. Read the CSV so `date` and `market_id` stay text and `adjusted_close` is not filled, trimmed, interpolated, or rewritten. Invalid cells remain visible to the existing validator. A parser must not uppercase identifiers or drop future rows.
 3. Call `validate_configuration` on the approved V1 configuration.
 4. Call `validate_market_data` once, with that configuration and `evaluation_date`.
@@ -214,13 +213,13 @@ The API returns no colour, no `D`/`M`/`V`/`R` glyph, and no display percentage.
 | Condition | HTTP | `category` |
 |---|---|---|
 | Missing file, unreadable body, or a date field that is not `YYYY-MM-DD` at the HTTP boundary | 400 | `request` |
-| Body over the later size limit | 413 | `request` |
+| Uploaded content over the 5 MiB limit | 413 | `request` |
 | Unsupported media type | 415 | `request` |
 | `MarketDataError`, including every `CONFIG_*` and `DATA_*` code | 422 | `market_data` |
 | `MarketRegimeError` (`REGIME_COMPONENT_MISMATCH`, `CHANGE_SNAPSHOT_MISMATCH`) | 500 | `regime` |
 | Any other exception | 500 | `unexpected`, code `API_UNEXPECTED`, generic message |
 
-Request-boundary codes are adapter codes: `API_MISSING_FILE`, `API_UNSUPPORTED_MEDIA`, `API_PAYLOAD_TOO_LARGE`, `API_INVALID_DATE`. They are not finance codes. A known project error keeps its own code. Failures are not all folded into `400 Bad Request`.
+Request-boundary codes are adapter codes, including `API_FILE_REQUIRED`, `API_UNSUPPORTED_MEDIA_TYPE`, `API_FILE_TOO_LARGE`, `API_INVALID_DATE_FORMAT`, `API_INVALID_UTF8`, `API_INVALID_CSV` and `API_INVALID_DATA_SOURCE`. Missing required form fields return HTTP 422 with `API_REQUEST_VALIDATION`. Demo access can return HTTP 401 or rate-limit HTTP 429 before analysis. These are not finance codes. A known project error keeps its own code. Failures are not all folded into `400 Bad Request`.
 
 `MarketRegimeError` is an integrity failure after the finance functions have run. The client cannot repair it by editing a cell, so it is 500 with the stable code and no traceback. `MarketDataError` from a calculator, including `DATA_INVALID_DATE` when `as_of_date` is absent, stays 422.
 
@@ -236,9 +235,9 @@ A separate leaders view may order the seven returned `active_return_63` values f
 
 ## Tokens and styling
 
-`MEEM_DESIGN_TOKENS.json` is the only palette authority. A later build step may emit CSS custom properties and a thin TypeScript module of token names from that file. Components refer to those names. Hex values are not copied into a second React palette, and they are not returned by Python.
+`MEEM_DESIGN_TOKENS.json` is the only palette authority. The implemented `frontend/scripts/generate-design-tokens.mjs` emits CSS custom properties in `tokens.generated.css` before development, testing, typechecking and builds. TypeScript semantic mappings are maintained in `semantics.ts`; no generated TypeScript token module is claimed. Components refer to those names. Hex values are not copied into a second React palette, and they are not returned by Python.
 
-The starting UI technology is React, TypeScript, and plain CSS with CSS Modules. Material UI, Ant Design, Bootstrap, Chakra, Mantine, Tailwind, shadcn, and styled-components are not assumed. A component kit would bring its own density, radius, colour, and focus language, and the MEEM system is deliberately a 2–4 px institutional surface. CSS Modules give local scope without that kit. The cost is writing a small set of rules by hand. That cost is accepted for V1. A library can be reconsidered only if a later requirement cannot be met in plain CSS.
+The implemented UI technology is React, TypeScript, and plain CSS with CSS Modules. Material UI, Ant Design, Bootstrap, Chakra, Mantine, Tailwind, shadcn, and styled-components are not assumed. A component kit would bring its own density, radius, colour, and focus language, and the MEEM system is deliberately a 2–4 px institutional surface. CSS Modules give local scope without that kit. The cost is writing a small set of rules by hand. That cost is accepted for V1. A library can be reconsidered only if a later requirement cannot be met in plain CSS.
 
 Icons stay minimal: text labels, the official MEEM standalone mark, and a few inline SVGs if a control needs a non-text cue. An icon package is not justified for this board.
 
@@ -250,23 +249,22 @@ State colours are a frontend map from the categorical strings onto the semantic 
 API JSON
     -> typed board model
     -> MarketStateBoard
-         -> MarketStateHeader
-         -> MarketStateRow
+         -> native table headers and rows
               -> StateCell
               -> ChangeCell
     -> selected market id (UI state only)
     -> MarketDetailPanel
-         -> InstrumentDetailSection
-         -> ChangeDetailSection
+         -> instrument sections
+         -> ChangeDetail
 ```
 
-`AppShell` holds the header, the board, and the panel. `ApplicationHeader` carries the mark, the product title, the as-of date, the benchmark, the universe count, and the validation fact. `ValidationErrorState` replaces the board when the request failed. `LoadingState` is the single status line `ANALYSING MARKET STATE…` in a polite live region. Local calculation has been measured in fractions of a second, so the screen does not use a fake percentage, a full-screen spinner, or a skeleton on every cell. Those timings are diagnostic, not a guarantee.
+`App` holds the header, the board, and the panel. `ApplicationHeader` carries the mark, the product title, the as-of date, the benchmark, the universe count, and the validation fact. `ValidationErrorState` replaces the board when the request failed. The loading state renders the single status line `ANALYSING MARKET STATE…` in a polite live region. Local calculation has been measured in fractions of a second, so the screen does not use a fake percentage, a full-screen spinner, or a skeleton on every cell. Those timings are diagnostic, not a guarantee.
 
 Selection is frontend state. The finance payload is immutable.
 
-The board is a native HTML table. The six columns are a real row and column relationship, and a table expresses that without an ARIA grid. The market name is a button inside the row. That button selects the market, takes keyboard focus, and is reachable with Tab and the arrow keys between the seven buttons. `aria-selected` records the selected row. Focus is visible. Nothing required to read a state depends on hover.
+The board is a native HTML table. The six columns are a real row and column relationship, and a table expresses that without an ARIA grid. The market name is a button inside the row. Each button remains in the normal Tab order. Up/Down moves focus and selection to the previous/next market, stops at either end, and does not request new analysis. Modified arrow keys and other keys retain their normal behaviour. `aria-selected` records the selected row; `aria-pressed` retains the button selection state. Focus is visible. Nothing required to read a state depends on hover.
 
-The detail is a section beside the table on a wide screen and after it on a narrow screen. It has a heading that names the selected market, `aria-labelledby` on the section, and `aria-controls` from the selected button to that section. Transitions are text. It is not a hover card and not a modal.
+The detail is an `aside` beside the table on a wide screen and after it on a narrow screen. Its selected-market heading labels the panel through `aria-labelledby`; `aria-controls` links each market button to that panel. Transitions are text. It is not a hover card and not a modal.
 
 Reduced motion follows the design system. Contrast and non-colour meaning follow `MEEM_DESIGN_SYSTEM.md` and `UI_CONCEPT.md`.
 
@@ -274,7 +272,7 @@ Reduced motion follows the design system. Contrast and non-colour meaning follow
 
 Frontend types mirror the response. State fields are unions of the closed labels above. `any` is not the contract.
 
-Pydantic response models are the HTTP contract. FastAPI publishes their OpenAPI schema. The approved later step is to generate the TypeScript types from that schema and to check the generated file in, so the browser types are derived from the adapter models rather than typed again by hand. A hand-maintained duplicate is the drift this avoids. The generator is not installed in this phase.
+Pydantic response models are the HTTP contract. FastAPI publishes their OpenAPI schema. The approved later step is to generate the TypeScript types from that schema and to check the generated file in, so the browser types are derived from the adapter models rather than typed again by hand. A hand-maintained duplicate is the drift this avoids. Type generation remains DEFERRED; the current TypeScript response types are hand-maintained.
 
 Generation does not prove that a float or a label still means what the finance core produced. A contract test does. One existing deterministic fixture is run through `calculate_market_regime_change`, mapped by the adapter, and asserted equal in state labels, full-precision numbers, reason codes, transitions, `benchmark_id`, and both dates. The test fails if the adapter rounds, renames a finance field, or drops a transition.
 
@@ -286,17 +284,13 @@ The demonstration opens immediately so the board can be reviewed without hunting
 
 The same endpoint accepts an uploaded CSV so the strict contract can be exercised. The browser checks that a file was selected, that it is within a size limit, and that the name ends in `.csv`. It does not clean, fill, or rewrite the contents. Python validation remains authoritative. A failed upload shows the human-readable message and the stable code, with the corrective context of that code. `DATA_DATE_INDEX_MISMATCH` is a failed request. It is not a set of unavailable market rows. Data unavailable (`N/A` on What Changed after a valid panel) stays distinct from a data or system failure.
 
-## Tests to add later
+## Implemented tests and remaining verification
 
-The current 309 finance tests stay the finance authority. This phase adds none.
+Backend tests in `tests/` cover finance, DTO mapping, errors, demo/upload equivalence, OpenAPI categories, invitations and verification. Frontend tests render `App` against API fixtures and cover the board, detail, uploads, stale responses, focus and presentation labels. The accessibility update adds Up/Down navigation, row-selection semantics and accessible panel naming tests, including a check that navigation causes no additional analysis request.
 
-Later backend tests cover DTO mapping, error status and code mapping, the one-panel-validation board flow, and the golden fixture contract above.
+Published-main CI and local branch counts are separated in `PROJECT_STATE.md`. CI checks generated CSS token consistency, TypeScript and the production build. The historical 309-test figure describes an earlier finance baseline, not the current total.
 
-Later component tests cover semantic token mapping, `ChangeCell` letters in `D` `M` `V` `R` order, the six columns, the fixed market order, detail values taken from the typed model, the error state, and keyboard selection.
-
-An integration test renders the board from an API fixture. An end-to-end pass loads the demo, selects a market, reads the detail, uploads a valid CSV, uploads an invalid CSV, and moves through the rows with the keyboard.
-
-Design-system checks later confirm that CSS colours used for meaning come from the MEEM tokens, that every approved state has a semantic mapping, and that no state is left unmapped. Pixel screenshots of every cell are not the plan. A later visual check of the board and the detail panel is enough if one is added.
+A browser smoke check complements the component tests for the local demo-to-API-to-board flow. There is no committed browser end-to-end or pixel-regression suite. Schema-driven TypeScript generation remains deferred.
 
 ## Local run
 
@@ -324,13 +318,13 @@ Two processes, with no Docker requirement and no extra orchestrator:
 - one terminal runs the Vite development server
 - Vite proxies `/api` to that FastAPI process
 
-The frontend build is a static asset directory. FastAPI may serve those files later, or they may be hosted separately. Either remains possible. CORS is explicit once the processes are split, and it allows only the development and deployment origins that are actually used.
+The frontend build is a static asset directory. In the implemented container path, FastAPI serves it when `MEEM_SERVE_FRONTEND=1`; development uses the Vite proxy. The Dockerfile builds the frontend and runs the API as a non-root user. GitHub Actions builds/publishes the image to GHCR and smoke-tests the access gate.
 
-A later simple deployment can be the static build plus the FastAPI application in one container. Cloud vendor, Kubernetes, and extra services are not selected.
+The documented Azure Container Apps shape is a single replica at most, with process-local limits, HubSpot lead records and Azure email. See `docs/GATED_DEMO.md` and `docs/SELF_SERVICE_DEMO.md`. This repository evidence does not establish current endpoint health. No Kubernetes deployment or financial database is implemented.
 
 ## Security baseline
 
-When the adapter is built: limit upload size, check the content rather than trusting the file name, and do not evaluate uploaded content as code. Keep credentials out of source. Return no stack trace to the client. Set an explicit CORS list. Expose only the routes the screen uses. This is the baseline. It is not a security product of its own.
+The implemented adapter bounds uploads to 5 MiB, checks media type and UTF-8 content, rejects NUL bytes and returns errors without stack traces. Credentials remain environment inputs. The hosted path is same-origin; development uses Vite proxying. Demo-specific access, signed tokens, verified email and rate limits are implemented separately from finance. This is not a general enterprise identity system.
 
 ## Performance
 
@@ -338,17 +332,19 @@ The measured local cost, recorded in `PROJECT_STATE.md`, is about 0.22 seconds f
 
 Mac integration remains unauthorised. This UI workload is not a reason to benchmark the Mac.
 
-## Deferred finding
+## Resolved historical finding
 
-The pure snapshot comparator still does not re-check malformed nested component identity on a manually constructed snapshot. Production snapshots continue to come from the integrity-hardened snapshot API. This remains deferred low-priority public-API hardening. It is not part of Phase 2B, and `change.py` is not modified.
+At the Phase 2B design checkpoint, nested-identity validation in the pure comparator was deferred. It is now implemented by `_require_nested_identity` in `src/market_state/change.py` and covered by `test_nested_snapshot_identity_mismatch_is_rejected`. Contradictory nested identities fail with `CHANGE_SNAPSHOT_MISMATCH`; financial formulas are unchanged.
 
-## Non-goals
+## Historical Phase 2B document boundary
 
-- Implementing the UI, the adapter, or the tests described here
-- Installing FastAPI, React, Vite, a CSS framework, an icon pack, or a type generator
+Originally this was a design-only phase: it did not authorise implementing the UI, adapter or tests, installing the proposed stack, choosing a cloud platform or publishing. The application and deployment work subsequently occurred. That historical boundary does not describe current implementation status.
+
+## Current non-goals
+
+- Adding a CSS framework, icon pack or schema type generator without a separate requirement
 - Rewriting the finance engine in TypeScript
 - Changing formulas, thresholds, classifications, snapshot behaviour, or What Changed behaviour
-- Live or vendor data, a database, authentication, or microservices
+- Live or vendor data, a financial database, general enterprise authentication, or microservices
 - A composite score, a recommendation, or colour inside the Python response
-- Choosing a cloud vendor or a container platform
-- Publishing the repository, opening a remote, or using the Mac
+- Mac offload; the existing read-only integration plan remains unapproved

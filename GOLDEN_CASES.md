@@ -291,7 +291,7 @@ Each of the 21 log returns is `+0.01`. The sum of squares is `21 * 0.0001 = 0.00
 RV21 = sqrt( (252 / 21) * 0.0021 ) = sqrt(0.0252) = 0.01 * sqrt(252)
 ```
 
-One price construction is a geometric path whose exact step ratio is `e^0.01`. In real arithmetic every log return is 0.01. A later test compares the computed float with `pytest.approx` and does not use that approximation to choose a regime.
+One price construction is a geometric path whose exact step ratio is `e^0.01`. In real arithmetic every log return is 0.01. The implemented test compares the computed float with `pytest.approx` and does not use that approximation to choose a regime.
 
 ### 9c. Alternating sign, same magnitude
 

@@ -50,7 +50,7 @@ The immediately previous complete observation is the complete date immediately b
 
 ## Inputs
 
-`prices.csv`, long form, not created in this phase:
+`prices.csv` denotes the long-form input contract. The implemented application accepts an uploaded CSV or the bundled synthetic panel in `app/demo/v1_market_data.csv`:
 
 | field | meaning |
 |---|---|
@@ -172,7 +172,7 @@ RV21_t = sqrt( (252 / 21) * sum(r_i^2 for the latest 21 returns) )
         = sqrt( 252 * mean(r_i^2 for the latest 21 returns) )
 ```
 
-The two forms are the same. The result is a decimal: 0.20 means 20% annualised. Percentage formatting belongs to a later UI.
+The two forms are the same. The result is a decimal: 0.20 means 20% annualised. Percentage formatting belongs to the implemented UI, not the finance calculation.
 
 Construction rules:
 
@@ -291,7 +291,7 @@ V1 measures realised volatility from past adjusted closes. A forecast estimates 
 
 **Status:** implemented in `src/market_state/relative_performance.py`.
 
-The permanent V1 name is Benchmark Relative Performance. The shorter label Relative Performance may be used on a later interface. The question it answers is: how has this market performed over the previous 63 trading observations relative to the common ACWI comparison benchmark? The earlier working name "relative strength" is withdrawn as the instrument name. That phrase is used in finance for RSI, cross-sectional momentum, a relative-price ratio, and peer ranking. This instrument is none of those.
+The permanent V1 name is Benchmark Relative Performance. The implemented interface uses the shorter label Relative Performance. The question it answers is: how has this market performed over the previous 63 trading observations relative to the common ACWI comparison benchmark? The earlier working name "relative strength" is withdrawn as the instrument name. That phrase is used in finance for RSI, cross-sectional momentum, a relative-price ratio, and peer ranking. This instrument is none of those.
 
 The calculation is conventional active return: the asset's return minus the benchmark's return over the same horizon. That difference is the usual meaning of active return in institutional active-management terminology. Market Regime Monitor does not claim CFA approval, GIPS compliance, or MSCI methodology replication. It performs cross-market comparative analytics, not formal performance reporting.
 
@@ -463,7 +463,7 @@ Market Regime Monitor keeps four transparent dimensions:
 
 There is no hidden composite score. An earlier design that built a fifth Directional Regime from Trend, Momentum, and Benchmark Relative Performance is withdrawn. Those three readings are not independent votes. Trend and Momentum both come from the same adjusted-close history, so weighting them together would count similar price behaviour twice.
 
-Trend supplies structural Direction. Its states are Strong Up, Up, Neutral, Down, and Strong Down. A later interface may show that Trend state under the heading Direction. That heading is presentation only. There is no second direction calculation.
+Trend supplies structural Direction. Its states are Strong Up, Up, Neutral, Down, and Strong Down. The implemented interface shows that Trend state under the heading Direction. That heading is presentation only. There is no second direction calculation.
 
 Momentum stays independently visible: Accelerating, Positive, Mixed, Negative, and Deteriorating. It describes recent price pace. It does not overwrite Trend.
 
@@ -731,7 +731,7 @@ What Changed result reason codes. These are fields on a normal result, not excep
 - The same prices, configuration, and `evaluation_date` produce the same labels, reason codes, measurements, and ordering.
 - Every published label has the measurements and the reason code that selected it.
 - Calculations on date `t` use observations on or before `t` only.
-- The interface, when it is later built, formats these outputs and does not calculate them.
+- The implemented interface formats these outputs and does not calculate them.
 - Exact boundary cases are specified in `GOLDEN_CASES.md`.
 
 ## Not in V1

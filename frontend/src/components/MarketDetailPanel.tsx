@@ -101,9 +101,9 @@ export function MarketDetailPanel({ market }: { market: MarketReading }) {
   const volatility = market.current.volatility
   const relative = market.current.relative_performance
   return (
-    <aside id="market-detail" className={styles.panel}>
+    <aside id="market-detail" className={styles.panel} aria-labelledby="market-detail-title">
       <p className={styles.kicker}>MARKET DETAIL</p>
-      <h2 className={styles.name}>{market.display_name}</h2>
+      <h2 id="market-detail-title" className={styles.name}>{market.display_name}</h2>
       <p className={styles.ticker}>{market.market_id}</p>
       <p className={styles.asOf}>AS OF {trend.as_of_date}</p>
       <section className={styles.section}>

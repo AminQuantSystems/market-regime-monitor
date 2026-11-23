@@ -116,7 +116,7 @@ Avoid 12–24 px rounded cards, floating glass, surface gradients, glows, heavy 
 
 Spacing uses a 4 px base: 4, 8, 12, 16, 24, 32, and 48 only where a major section actually needs it. The marketing site's large empty rhythm is not repeated inside the application.
 
-Motion, when an interface is later built, lasts about 120–160 ms and covers hover, focus, row selection, and panel opening. There is no flashing, pulsing, continuous glow, moving background, or ticker animation. A reduced-motion preference is respected.
+The motion specification for interfaces is about 120–160 ms and covers hover, focus, row selection, and panel opening. There is no flashing, pulsing, continuous glow, moving background, or ticker animation. A reduced-motion preference is respected.
 
 ## Dark application surfaces
 

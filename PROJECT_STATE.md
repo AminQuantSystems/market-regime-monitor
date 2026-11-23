@@ -1,21 +1,27 @@
 # Project state
 
 **Project:** Market Regime Monitor
-**Intended repository name, not created:** `market-regime-monitor`
-**Package version:** 1.0.0 in `pyproject.toml`. Future public tag, not created: `v1.0.0`.
-**As of:** 21 October 2026
+**Repository:** [AminQuantSystems/market-regime-monitor](https://github.com/AminQuantSystems/market-regime-monitor), public; default branch `main`.
+**Package version:** 1.0.0 in `pyproject.toml`; published release/tag [`v1.0.0`](https://github.com/AminQuantSystems/market-regime-monitor/releases/tag/v1.0.0).
+**Reconciled:** 23 November 2026, against `main` commit `f5ac8aae12517de8bdec3d8af7e701d2d19a42ec` and the local accessibility update described below.
 
-## Phase
+## Current status
 
-Market Regime Monitor V1.0.0 is ready for owner-authorised publication.
+V1.0.0 was published on 21 October 2026. Current `main` includes subsequent demonstration-access and deployment work. The financial methodology remains the approved V1 model.
 
-Functionality is complete and frozen. The finance core, API, and frontend are hardened. Public terminology is approved. Human-facing prose uses British English. The source-code licence is Apache License 2.0. MEEM Technologies branding is proprietary and excluded from that licence. The historical machine-local working-copy path has been removed from Git history. The README and screenshots are public-ready. Continuous integration is configured and has not been run on GitHub. There is no GitHub remote. Publication has not been performed. The future release tag is `v1.0.0`, and it has not been created.
+- [CI at inspected main](https://github.com/AminQuantSystems/market-regime-monitor/actions/runs/40304725688) passed 358 Python tests, 36 frontend tests, typechecking, token consistency and the frontend build.
+- [Container publishing](https://github.com/AminQuantSystems/market-regime-monitor/actions/runs/40304725639) succeeded at the same commit. The repository contains a Dockerfile and a gated Azure Container Apps demonstration architecture. The release has a tag but no separately uploaded binary assets.
+- Demonstration access includes signed invitations, email verification, session cookies, rate limits, and company/contact handling through HubSpot. It is not general enterprise authentication or a client-account platform.
+- Current hosted availability is not established by this review. A documented deployment and successful container build do not prove endpoint health.
+- The local, unpushed accessibility update implements Up/Down row navigation, `aria-selected` and a labelled detail panel. Its 358 Python tests and 40 frontend tests, typechecking and production build pass. A local browser smoke check also confirms keyboard selection and the labelled detail panel. These are local branch results, not published-main CI results.
+
+Public terminology is approved and human-facing prose uses British English. Source remains under Apache License 2.0; MEEM branding remains proprietary under `BRANDING.md`.
 
 ## What exists
 
 - Owner-approved finance rules in `FINANCE_SPEC.md`
 - Acceptance cases in `GOLDEN_CASES.md`
-- A local Python package, `market_state`, with configuration and price validation. The import name is unchanged.
+- A Python package, `market_state`, with configuration and price validation. The import name is unchanged.
 - The Trend instrument in `src/market_state/trend.py`
 - The Momentum instrument in `src/market_state/momentum.py`
 - The realised-volatility instrument in `src/market_state/volatility.py`
@@ -37,7 +43,7 @@ The validator accepts 274 observations and rejects 273 and 272 with `DATA_INSUFF
 
 274 observations are the full current-state minimum. The earliest reference RV21, at `t-252`, needs the price at `t-273`. The complete What Changed minimum is 275. At 274 the current snapshot can exist and the previous complete snapshot cannot, so the designed status is `UNAVAILABLE` with `CHANGE_PREVIOUS_STATE_INSUFFICIENT_HISTORY`. `No market-state change since previous session` is drill-down text only for `UNCHANGED`, when at least 275 observations exist, both snapshots were calculated, and none of the four categorical labels changed: Direction, Momentum, Volatility, and Benchmark Relative Performance.
 
-An observation later than `evaluation_date` is `DATA_FUTURE_DATE`. What Changed is implemented. The local project folder has not been renamed.
+An observation later than `evaluation_date` is `DATA_FUTURE_DATE`. What Changed is implemented.
 
 ## Validation contract
 
@@ -58,10 +64,10 @@ An observation later than `evaluation_date` is `DATA_FUTURE_DATE`. What Changed 
 - Market Regime Snapshot: implemented and integrity-hardened. It assembles `TrendResult`, `MomentumResult`, `VolatilityResult`, and `RelativePerformanceResult` for one selected market and one as-of date. It does not call full-board validation. A component identity that contradicts the request fails with `MarketRegimeError` and `REGIME_COMPONENT_MISMATCH`. Direction is `trend.trend_state`. No composite directional regime exists. This assembly is not independent bank model validation or regulatory approval.
 - What Changed: implemented. It compares the four categorical labels on the current snapshot and the immediately previous observation. Statuses are `CHANGED`, `UNCHANGED`, and `UNAVAILABLE`. It calculates no finance.
 - Finance and monitoring core: frozen
-- Tests: 327 Python tests passed. The original 309 finance and monitoring tests remain passing. Four nested-identity checks were added to the pure comparator. Fourteen adapter tests cover the weekday demonstration contract, same-bytes demo/upload finance equivalence, categorical response literals, the request-validation envelope, and the OpenAPI enums. Frontend tests: 28 passed, including the public Direction presentation labels.
+- Tests: see the commit-specific published CI and local verification results under Current status. Coverage includes financial golden fixtures, nested identity, API contracts, demonstration access and frontend behaviour.
 - MEEM production brand palette: locked
 - MEEM Toolkit Design System: v1.0 specified
-- Original finance tests: 309 passed, plus 4 nested-identity checks
+- Historical finance baseline: 309 tests, followed by four nested-identity checks; this is not the current whole-suite count.
 - FastAPI adapter: implemented
 - Synthetic demo: weekday-only, implemented. 275 Monday–Friday observations from 2025-02-17 through 2026-03-06. No exchange calendar.
 - Official MEEM mark: implemented. The asset is unchanged. The header renders it at 24 px wide, about 43 px tall.
@@ -79,9 +85,9 @@ An observation later than `evaluation_date` is `DATA_FUTURE_DATE`. What Changed 
 - Live or vendor market data: not implemented
 - Backtesting: not implemented
 - Database: none
-- Authentication: none
+- Access control: demonstration-specific invitations, verified email and session cookies; no general enterprise identity system
 - Mac integration: not authorised
-- GitHub publication: none
+- GitHub publication: public repository and published `v1.0.0` release/tag
 - Current snapshot minimum: 274
 - Complete What Changed minimum: 275
 
@@ -90,22 +96,26 @@ An observation later than `evaluation_date` is `DATA_FUTURE_DATE`. What Changed 
 - No live or vendor market data exists. Tests use synthetic local frames only.
 - No production data vendor is selected.
 - Mac integration remains unauthorised.
-- Nothing has been published. There is no GitHub remote.
+- Financial uploads are processed for the request without saved portfolio data. Demo access uses HubSpot records and Azure email; process-local limits are not durable audit storage.
 - Portfolio Risk X-Ray was not modified.
 
 ## Local orchestration timing
 
-One local measurement on 21 October 2026, Python 3.14, this Windows machine: assembling snapshots for SPY, QQQ, IWM, EWU, EWG, EWJ, and EEM from one synthetic 274-observation panel took 0.22 seconds. The same seven markets, each with What Changed, on one synthetic 275-observation panel took 0.32 seconds. The panel also contained ACWI. Both figures are diagnostic evidence only. They are not pass/fail limits. This workload provides no evidence that Mac offload is justified. No concurrency and no multiprocessing have been added. A later Mac measurement may matter for a large historical backtest, a parameter sweep, a scenario grid, or another large multi-period research workload. It is not relevant to the current seven-market snapshot or What Changed comparison.
+One historical local measurement on 21 October 2026, Python 3.14, on the Windows development machine: assembling snapshots for SPY, QQQ, IWM, EWU, EWG, EWJ, and EEM from one synthetic 274-observation panel took 0.22 seconds. The same seven markets, each with What Changed, on one synthetic 275-observation panel took 0.32 seconds. The panel also contained ACWI. Both figures are diagnostic evidence only. They are not pass/fail limits. This workload provides no evidence that Mac offload is justified. No concurrency and no multiprocessing have been added. A later Mac measurement may matter for a large historical backtest, a parameter sweep, a scenario grid, or another large multi-period research workload. It is not relevant to the current seven-market snapshot or What Changed comparison.
 
-## Release-candidate notes
+## Historical release-candidate notes — 21 October 2026
 
 - The pure comparator now rejects a manually constructed snapshot whose nested component market or date disagrees with the snapshot, and a relative-performance benchmark that is blank or disagrees with the other snapshot. The code remains `CHANGE_SNAPSHOT_MISMATCH`. Production formulas are unchanged.
 - Categorical API fields use closed literals. Reason codes stay strings. Omitted required form fields return HTTP 422 with `API_REQUEST_VALIDATION` and category `request`. Explicit adapter errors are unchanged.
 - What Changed stays the fifth detail section. Removing the Trend Score row is the only vertical change. Section spacing was left at 12 px because tighter gaps would make the evidence harder to read. At 1600 × 1400 the whole detail fits. At 1366 × 768, with the upload form open, What Changed begins below the fold. That short scroll is accepted V1 behaviour.
 - Source code is licensed under the Apache License 2.0. MEEM Technologies branding is proprietary and is not included in that licence. See `LICENSE` and `BRANDING.md`.
 - Direction on screen uses Strong Uptrend, Uptrend, Neutral, Downtrend, and Strong Downtrend. The API Trend states remain Strong Up, Up, Neutral, Down, and Strong Down.
-- No GitHub remote, release, or tag has been created.
+- At the pre-publication checkpoint, no GitHub remote, release or tag had been created. Publication subsequently occurred on 21 October 2026; this is not the current state.
 
-## Next approved action
+## Historical pre-publication checkpoint
 
-Stop after the local V1.0.0 publication-preparation report. Do not create a remote, push, publish, or tag until the owner authorises publication.
+Before publication, the owner recorded 327 Python and 28 frontend tests passing locally. The README and screenshots were considered public-ready; the recorded preparation also removed a historical machine-local path from Git history. The instruction at that time was to stop after the local report until publication was authorised. These statements preserve the earlier checkpoint, not a current prohibition on the already-completed release.
+
+## Current review boundary
+
+The documentation reconciliation and accessibility changes are prepared locally for owner review. Do not push or publish this update until the owner approves the diff. No financial formulas, API behaviour, licences, workflows or deployment configuration are changed by this update.

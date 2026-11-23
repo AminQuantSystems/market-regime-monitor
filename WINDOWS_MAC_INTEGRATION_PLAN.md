@@ -7,7 +7,7 @@ This planning pass performs no SSH, SCP, SFTP, or other remote action.
 
 ## Current operating model
 
-- The Windows machine is the controller and the authoritative source of truth for this project.
+- In this historical development/worker plan, Windows is the proposed controller. The live GitHub default branch is the current source of truth for published project state.
 - A Mac mini M4 Pro may later be proposed as a bounded compute worker.
 - There is no blanket authorisation to use the Mac for this project or for any other project.
 - Portfolio Risk X-Ray and every other existing project are outside this plan.
@@ -16,7 +16,7 @@ This planning pass performs no SSH, SCP, SFTP, or other remote action.
 
 The V1 calculations are moving averages, returns, a 21-return realised volatility, a trailing percentile, and benchmark-relative performance. On a modest asset universe those steps are small. They are implemented locally. This plan does not authorise running them on a Mac.
 
-Remote execution is not justified until a Windows-versus-Mac benchmark on a representative finance workload shows a material benefit. If the benchmark does not show that benefit, V1 runs entirely on Windows.
+Remote execution is not justified until a Windows-versus-Mac benchmark on a representative finance workload shows a material benefit. Without demonstrated benefit, no Mac worker is justified. This is a development/compute plan; the later documented Azure demonstration is separate.
 
 ## Candidate future Mac workloads
 

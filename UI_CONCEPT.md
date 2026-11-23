@@ -1,6 +1,6 @@
 # Interface concept
 
-**Status:** design specified and implemented. The branded board, row selection, detail panel, CSV upload controls, and Return to Demo are the V1 release candidate described in `PROJECT_STATE.md`. Visual tokens are in `MEEM_DESIGN_SYSTEM.md` and `MEEM_DESIGN_TOKENS.json`. Trend Score is kept in the API and is not shown in the detail panel. Direction on screen uses Uptrend and Downtrend wording. The API Trend states are unchanged.
+**Status:** design specified and implemented. The branded board, row selection, detail panel, CSV upload controls, and Return to Demo are implemented in the published V1 application; current status is described in `PROJECT_STATE.md`. Visual tokens are in `MEEM_DESIGN_SYSTEM.md` and `MEEM_DESIGN_TOKENS.json`. Trend Score is kept in the API and is not shown in the detail panel. Direction on screen uses Uptrend and Downtrend wording. The API Trend states are unchanged.
 
 ## Intent
 

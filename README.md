@@ -8,11 +8,11 @@ The same validated input always produces the same result. Disagreements between 
 
 ## Live demonstration
 
-A gated interactive demonstration is available for institutional evaluation.
+The repository contains a gated, containerised demonstration architecture for institutional evaluation, with a published access URL below. Endpoint availability is not verified by this documentation update.
 
 [**Request Demo Access**](https://ca-market-regime-monitor-demo.wittysea-10c48c15.uksouth.azurecontainerapps.io)
 
-Access is email-verified. The hosted demonstration uses the same analytical application described in this repository; it remains analytical research software and does not provide investment recommendations, trade signals, or price predictions.
+The demonstration implements email-verified access and uses the same analytical application described in this repository; it remains analytical research software and does not provide investment recommendations, trade signals, or price predictions.
 
 ## What it does
 
@@ -87,7 +87,7 @@ The browser displays results. It does not calculate them. The FastAPI adapter ch
 
 ## Validation philosophy
 
-Invalid input fails closed. The parser does not trim identifiers, fill gaps, interpolate prices, repair malformed rows, or drop rows to make a file succeed. Dates are explicit. The as-of date and the evaluation date are request inputs. The application does not read the system clock.
+Invalid input fails closed. The parser does not trim identifiers, fill gaps, interpolate prices, repair malformed rows, or drop rows to make a file succeed. Dates are explicit. The as-of date and the evaluation date are request inputs. Financial calculations do not read the system clock. Demonstration access uses time for token expiry and rate limits.
 
 Client-side checks, such as the file-size notice, are there for the person using the form. The server is the trust boundary: a bounded read, strict UTF-8, rejection of NUL bytes, and the same finance validation used by the tests.
 
@@ -100,19 +100,17 @@ Client-side checks, such as the file-size notice, are there for the person using
 
 ## Testing
 
-The V1.0.0 suite, run locally:
+At inspected `main` commit [`f5ac8aa`](https://github.com/AminQuantSystems/market-regime-monitor/commit/f5ac8aae12517de8bdec3d8af7e701d2d19a42ec), [GitHub CI](https://github.com/AminQuantSystems/market-regime-monitor/actions/runs/40304725688) reports 358 Python tests and 36 frontend tests passing. That run also passes frontend typechecking, generated-token consistency and the production build. Counts describe that commit, not a permanent suite size.
 
-- 327 Python tests passed, including finance unit and regression tests, deterministic golden fixtures, look-ahead checks, market isolation, and API contract tests.
-- The original 309 finance and monitoring tests still pass. Four further tests reject a manually assembled snapshot whose nested identity contradicts the snapshot.
-- 28 frontend behaviour tests passed, covering the board, the detail panel, public Direction labels, CSV analysis, Return to Demo, stale-response handling, and focus after a mode change.
-- `python -m pip check` reported no broken requirements.
-- `npm audit --audit-level=high` and `npm audit --omit=dev --audit-level=high` reported no vulnerabilities.
+The local accessibility update adds four frontend tests for Up/Down navigation, row selection, the detail panel's accessible name and unchanged analysis-request count. Its local verification passes all 358 Python tests and 40 frontend tests; typechecking and the production build also pass. A local browser smoke check confirms keyboard selection and the labelled detail panel against the running API. These local results are separate from the published CI run above.
+
+Before publication of the tagged `v1.0.0` release, the recorded local checks were 327 Python tests and 28 frontend tests passing, a successful `python -m pip check`, and no vulnerabilities reported by the two recorded npm audit commands. These are historical results, not current dependency-security guarantees.
 
 These tests are the project's own checks. They are not an independent regulatory validation.
 
 ## Local setup
 
-Python 3.11+ and Node.js 24 are required. Docker is not used.
+Python 3.11+ and Node.js 24 are required. Docker is not required for the local development workflow below. The production/containerised path uses the repository Dockerfile; see [Gated demonstration](docs/GATED_DEMO.md).
 
 From the repository root, on Windows:
 
@@ -163,7 +161,7 @@ There is no silent filling, interpolation, identifier repair, or malformed-row r
 
 V1 does not include charts, live or vendor market data, real-time prices, a database, accounts, saved uploads, backtesting, trading signals, expected returns, recommendations, position sizing, or portfolio construction.
 
-The bundled demo is synthetic. A CSV result describes only the file that was submitted.
+The bundled demo is synthetic. A CSV result describes only the file that was submitted. Demonstration access control, verification emails and CRM lead handling are separate from the financial calculations; they are not a general enterprise identity or client-account system.
 
 ## Scope
 

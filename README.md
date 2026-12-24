@@ -6,6 +6,12 @@ A deterministic market-state analytics application. It reduces major equity mark
 
 The same validated input always produces the same result. Disagreements between the four dimensions are preserved. There is no fifth, composite regime. The name uses regime for that visible four-part state, not for a single hidden score.
 
+## Offline agent workflow
+
+Prefer an agent-guided workflow? [MEEM Market Regime Monitor — Offline Edition](https://agensi.io/skills/meem-market-regime-monitor-offline-edition) packages the public calculation core with offline validation, reporting and worked examples. Available on Agensi for **US$9.99 one-time**.
+
+This repository remains available under its existing Apache-2.0 licence. The offline edition requires local Python, its listed dependencies and your own authorised adjusted-price data; no market-data feed is included.
+
 ## Live demonstration
 
 The repository contains a gated, containerised demonstration architecture for institutional evaluation, with a published access URL below. Endpoint availability is not verified by this documentation update.
